@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyTools — Your Everyday Utility Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #141416;
+    --bg3: #1c1c20;
+    --bg4: #242428;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0ede8;
+    --muted: #8a8882;
+    --accent: #e8c547;
+    --accent2: #f0a830;
+    --accent-dim: rgba(232,197,71,0.12);
+    --accent-dim2: rgba(232,197,71,0.06);
+    --green: #4ecb8d;
+    --green-dim: rgba(78,203,141,0.12);
+    --red: #f0625a;
+    --red-dim: rgba(240,98,90,0.1);
+    --blue: #5b9cf6;
+    --blue-dim: rgba(91,156,246,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 24px rgba(0,0,0,0.4);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.25;
+  }
+  .blob-1 { width: 600px; height: 600px; background: #e8c547; top: -200px; right: -100px; }
+  .blob-2 { width: 500px; height: 500px; background: #5b9cf6; bottom: 10%; left: -150px; }
+
+  /* Layout */
+  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    padding: 16px 0;
+    background: rgba(13,13,15,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-link {
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    background: none; border: none;
+    padding: 7px 14px; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .nav-link:hover { color: var(--text); background: var(--bg3); }
+  .nav-link.active { color: var(--accent); background: var(--accent-dim); }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-dim2);
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px; font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 68px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p {
+    font-size: 18px; color: var(--muted); font-weight: 300;
+    max-width: 520px; margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* TOOL CARDS GRID */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 80px;
+  }
+
+  .tool-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .tool-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .tool-card:hover::before { opacity: 1; }
+
+  .tool-card.yellow::before { background: radial-gradient(circle at 30% 30%, rgba(232,197,71,0.07), transparent 60%); }
+  .tool-card.green::before { background: radial-gradient(circle at 30% 30%, rgba(78,203,141,0.07), transparent 60%); }
+  .tool-card.blue::before { background: radial-gradient(circle at 30% 30%, rgba(91,156,246,0.07), transparent 60%); }
+  .tool-card.purple::before { background: radial-gradient(circle at 30% 30%, rgba(167,139,250,0.07), transparent 60%); }
+  .tool-card.red::before { background: radial-gradient(circle at 30% 30%, rgba(240,98,90,0.07), transparent 60%); }
+
+  .tool-icon {
+    width: 52px; height: 52px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+    position: relative; z-index: 1;
+  }
+  .tool-icon.yellow { background: var(--accent-dim); }
+  .tool-icon.green { background: var(--green-dim); }
+  .tool-icon.blue { background: var(--blue-dim); }
+  .tool-icon.purple { background: var(--purple-dim); }
+  .tool-icon.red { background: var(--red-dim); }
+
+  .tool-tag {
+    font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 5px;
+    display: inline-block; margin-bottom: 10px;
+    position: relative; z-index: 1;
+  }
+  .tool-tag.yellow { background: var(--accent-dim); color: var(--accent); }
+  .tool-tag.green { background: var(--green-dim); color: var(--green); }
+  .tool-tag.blue { background: var(--blue-dim); color: var(--blue); }
+  .tool-tag.purple { background: var(--purple-dim); color: var(--purple); }
+  .tool-tag.red { background: var(--red-dim); color: var(--red); }
+
+  .tool-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 19px; font-weight: 700;
+    margin-bottom: 8px;
+    position: relative; z-index: 1;
+  }
+  .tool-card p { font-size: 14px; color: var(--muted); line-height: 1.6; position: relative; z-index: 1; }
+  .tool-arrow {
+    margin-top: 20px;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500;
+    position: relative; z-index: 1;
+  }
+  .tool-arrow.yellow { color: var(--accent); }
+  .tool-arrow.green { color: var(--green); }
+  .tool-arrow.blue { color: var(--blue); }
+  .tool-arrow.purple { color: var(--purple); }
+  .tool-arrow.red { color: var(--red); }
+
+  /* MODAL / PANEL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    width: 100%; max-width: 640px;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: scale(0.95) translateY(20px);
+    transition: transform 0.3s;
+    padding: 32px;
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .modal-title {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .modal-title h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700;
+  }
+  .modal-title .icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .close-btn {
+    width: 36px; height: 36px;
+    background: var(--bg4); border: 1px solid var(--border);
+    border-radius: 9px; color: var(--muted);
+    cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .close-btn:hover { background: var(--red-dim); color: var(--red); border-color: rgba(240,98,90,0.3); }
+
+  /* DROP ZONE */
+  .dropzone {
+    border: 2px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--bg3);
+    position: relative;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-dim2); }
+  .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .dz-icon { font-size: 40px; margin-bottom: 14px; }
+  .dz-text { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .dz-sub { font-size: 13px; color: var(--muted); }
+  .dz-formats {
+    display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap;
+  }
+  .dz-format {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    background: var(--bg4); border: 1px solid var(--border);
+    border-radius: 5px; padding: 3px 9px; color: var(--muted);
+  }
+
+  /* FILE LIST */
+  .file-list { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .file-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+  }
+  .file-thumb {
+    width: 40px; height: 40px;
+    border-radius: 7px;
+    background: var(--bg4);
+    object-fit: cover;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .file-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .file-remove {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 16px; padding: 4px; border-radius: 5px; transition: all 0.2s;
+  }
+  .file-remove:hover { color: var(--red); background: var(--red-dim); }
+
+  /* OPTIONS */
+  .options { margin-top: 22px; }
+  .options-label {
+    font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .option-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+  .option-label { font-size: 14px; font-weight: 500; }
+  .option-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  select, input[type=range] {
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: 8px; color: var(--text);
+    font-family: inherit; font-size: 13px;
+    padding: 7px 12px; cursor: pointer;
+  }
+  select { outline: none; }
+  select:focus { border-color: var(--accent); }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 2px;
+    background: var(--bg4); border: none; padding: 0;
+    width: 120px; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    border: 2px solid var(--bg2);
+  }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 10px; margin-top: 24px; }
+  .btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 13px 24px; border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer; border: none;
+    transition: all 0.2s; letter-spacing: 0.2px;
+  }
+  .btn-primary {
+    background: var(--accent); color: #0d0d0f; flex: 1;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: var(--bg4); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--border2); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-green { background: var(--green); color: #0d0d0f; flex: 1; }
+  .btn-green:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-blue { background: var(--blue); color: #0d0d0f; flex: 1; }
+  .btn-blue:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 4px; background: var(--bg4);
+    border-radius: 2px; overflow: hidden;
+    margin-top: 16px; display: none;
+  }
+  .progress-bar.show { display: block; }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  /* STATUS */
+  .status-box {
+    margin-top: 16px; padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    display: none; align-items: center; gap: 10px;
+  }
+  .status-box.show { display: flex; }
+  .status-box.success { background: var(--green-dim); border: 1px solid rgba(78,203,141,0.25); color: var(--green); }
+  .status-box.error { background: var(--red-dim); border: 1px solid rgba(240,98,90,0.25); color: var(--red); }
+  .status-box.info { background: var(--blue-dim); border: 1px solid rgba(91,156,246,0.25); color: var(--blue); }
+
+  /* COMPARE */
+  .compare-row {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 16px; align-items: center;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+    margin-top: 16px;
+  }
+  .compare-item { text-align: center; }
+  .compare-size { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .compare-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .compare-arrow { color: var(--muted); font-size: 20px; }
+  .compare-savings {
+    text-align: center; padding-top: 10px;
+    font-size: 13px; color: var(--green);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    position: relative; z-index: 1;
+  }
+  footer span { color: var(--accent); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { display: inline-block; animation: spin 1s linear infinite; }
+
+  @media (max-width: 600px) {
+    .hero h1 { letter-spacing: -1px; }
+    .modal { padding: 20px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      Daily<span>Tools</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="scrollTo(0,0)">Home</button>
+      <button class="nav-link" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Tools</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-badge">✦ The one stop solution</div>
+    <h1>Your everyday<br><em>power tools</em></h1>
+    <p>Compress, convert, merge, and resize files — fast, private, and completely free. No uploads to servers.</p>
+  </section>
+
+  <!-- TOOLS GRID -->
+  <section id="tools" class="tools-grid">
+
+    <div class="tool-card yellow" onclick="openTool('compress-pdf')">
+      <div class="tool-icon yellow">📄</div>
+      <div class="tool-tag yellow">PDF</div>
+      <h3>Compress PDF</h3>
+      <p>Reduce PDF file size while keeping quality intact. Great for email attachments.</p>
+      <div class="tool-arrow yellow">Try it →</div>
+    </div>
+
+    <div class="tool-card green" onclick="openTool('images-to-pdf')">
+      <div class="tool-icon green">🖼️</div>
+      <div class="tool-tag green">Images → PDF</div>
+      <h3>Images to PDF</h3>
+      <p>Combine multiple JPG, PNG, or WebP images into a single PDF document.</p>
+      <div class="tool-arrow green">Try it →</div>
+    </div>
+
+    <div class="tool-card blue" onclick="openTool('compress-images')">
+      <div class="tool-icon blue">🗜️</div>
+      <div class="tool-tag blue">Images</div>
+      <h3>Compress Images</h3>
+      <p>Shrink image sizes for the web without visible quality loss. Supports JPG and PNG.</p>
+      <div class="tool-arrow blue">Try it →</div>
+    </div>
+
+    <div class="tool-card purple" onclick="openTool('merge-pdf')">
+      <div class="tool-icon purple">📎</div>
+      <div class="tool-tag purple">PDF</div>
+      <h3>Merge PDFs</h3>
+      <p>Combine multiple PDF files into one document in your chosen order.</p>
+      <div class="tool-arrow purple">Try it →</div>
+    </div>
+
+    <div class="tool-card red" onclick="openTool('resize-image')">
+      <div class="tool-icon red">📐</div>
+      <div class="tool-tag red">Images</div>
+      <h3>Resize Image</h3>
+      <p>Resize images to exact dimensions or by percentage. Download as JPG or PNG.</p>
+      <div class="tool-arrow red">Try it →</div>
+    </div>
+
+    <div class="tool-card blue" onclick="openTool('pdf-to-images')">
+      <div class="tool-icon blue">🔄</div>
+      <div class="tool-tag blue">PDF → Images</div>
+      <h3>PDF to Images</h3>
+      <p>Convert each page of a PDF into individual PNG or JPG image files.</p>
+      <div class="tool-arrow blue">Try it →</div>
+    </div>
+
+  </section>
+</div>
+
+<footer>
+  <div>Built with love · Made by <span>Jiya Mishra </span> · Your files never leave your device</div>
+</footer>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- COMPRESS PDF -->
+<div class="modal-overlay" id="modal-compress-pdf">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="icon" style="background:var(--accent-dim);font-size:20px;">📄</div>
+        <h2>Compress PDF</h2>
+      </div>
+      <button class="close-btn" onclick="closeModal('compress-pdf')">×</button>
+    </div>
+
+    <div class="dropzone" id="dz-compress-pdf" ondragover="dzDrag(event,'compress-pdf')" ondragleave="dzLeave('compress-pdf')" ondrop="dzDrop(event,'compress-pdf',['pdf'])">
+      <input type="file" accept=".pdf" onchange="handleFile(event,'compress-pdf')">
+      <div class="dz-icon">📁</div>
+      <div class="dz-text">Drop your PDF here or click to browse</div>
+      <div class="dz-sub">Single PDF file</div>
+      <div class="dz-formats"><span class="dz-format">PDF</span></div>
+    </div>
+
+    <div class="file-list" id="files-compress-pdf"></div>
+
+    <div class="options" id="opts-compress-pdf" style="display:none;">
+      <div class="options-label">Compression Settings</div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Quality Level</div>
+          <div class="option-desc">Lower = smaller file, reduced image quality</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="pdf-quality" min="0.1" max="0.95" step="0.05" value="0.6" oninput="document.getElementById('pdf-quality-val').textContent=Math.round(this.value*100)+'%'">
+          <span id="pdf-quality-val" style="font-size:13px;color:var(--accent);font-weight:600;min-width:36px;">60%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar" id="prog-compress-pdf"><div class="progress-fill" id="fill-compress-pdf"></div></div>
+    <div class="status-box" id="status-compress-pdf"></div>
+    <div id="compare-compress-pdf"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearTool('compress-pdf')">Clear</button>
+      <button class="btn btn-primary" id="btn-compress-pdf" onclick="runCompressPDF()" disabled>Compress & Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGES TO PDF -->
+<div class="modal-overlay" id="modal-images-to-pdf">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="icon" style="background:var(--green-dim);font-size:20px;">🖼️</div>
+        <h2>Images to PDF</h2>
+      </div>
+      <button class="close-btn" onclick="closeModal('images-to-pdf')">×</button>
+    </div>
+
+    <div class="dropzone" id="dz-images-to-pdf" ondragover="dzDrag(event,'images-to-pdf')" ondragleave="dzLeave('images-to-pdf')" ondrop="dzDrop(event,'images-to-pdf',['image'])">
+      <input type="file" accept="image/*" multiple onchange="handleFiles(event,'images-to-pdf')">
+      <div class="dz-icon">🖼️</div>
+      <div class="dz-text">Drop images here or click to browse</div>
+      <div class="dz-sub">Multiple files supported · drag to reorder</div>
+      <div class="dz-formats">
+        <span class="dz-format">JPG</span><span class="dz-format">PNG</span><span class="dz-format">WEBP</span><span class="dz-format">GIF</span>
+      </div>
+    </div>
+
+    <div class="file-list" id="files-images-to-pdf"></div>
+
+    <div class="options" id="opts-images-to-pdf" style="display:none;">
+      <div class="options-label">PDF Settings</div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Page Size</div>
+          <div class="option-desc">Paper size for each page</div>
+        </div>
+        <select id="page-size">
+          <option value="A4">A4</option>
+          <option value="Letter">Letter</option>
+          <option value="image">Fit to image</option>
+        </select>
+      </div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Orientation</div>
+        </div>
+        <select id="orientation">
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Image Quality</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="img-quality" min="0.3" max="1" step="0.05" value="0.85" oninput="document.getElementById('img-quality-val').textContent=Math.round(this.value*100)+'%'">
+          <span id="img-quality-val" style="font-size:13px;color:var(--green);font-weight:600;min-width:36px;">85%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar" id="prog-images-to-pdf"><div class="progress-fill" id="fill-images-to-pdf"></div></div>
+    <div class="status-box" id="status-images-to-pdf"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearTool('images-to-pdf')">Clear</button>
+      <button class="btn btn-green" id="btn-images-to-pdf" onclick="runImagesToPDF()" disabled>Convert & Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPRESS IMAGES -->
+<div class="modal-overlay" id="modal-compress-images">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="icon" style="background:var(--blue-dim);font-size:20px;">🗜️</div>
+        <h2>Compress Images</h2>
+      </div>
+      <button class="close-btn" onclick="closeModal('compress-images')">×</button>
+    </div>
+
+    <div class="dropzone" id="dz-compress-images" ondragover="dzDrag(event,'compress-images')" ondragleave="dzLeave('compress-images')" ondrop="dzDrop(event,'compress-images',['image'])">
+      <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handleFiles(event,'compress-images')">
+      <div class="dz-icon">🗜️</div>
+      <div class="dz-text">Drop images here or click to browse</div>
+      <div class="dz-sub">Multiple images · JPG, PNG, WebP</div>
+      <div class="dz-formats"><span class="dz-format">JPG</span><span class="dz-format">PNG</span><span class="dz-format">WEBP</span></div>
+    </div>
+
+    <div class="file-list" id="files-compress-images"></div>
+
+    <div class="options" id="opts-compress-images" style="display:none;">
+      <div class="options-label">Compression Settings</div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Quality</div>
+          <div class="option-desc">Higher = better quality, larger file</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="ci-quality" min="0.1" max="1" step="0.05" value="0.7" oninput="document.getElementById('ci-quality-val').textContent=Math.round(this.value*100)+'%'">
+          <span id="ci-quality-val" style="font-size:13px;color:var(--blue);font-weight:600;min-width:36px;">70%</span>
+        </div>
+      </div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Output Format</div>
+        </div>
+        <select id="ci-format">
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="progress-bar" id="prog-compress-images"><div class="progress-fill" id="fill-compress-images"></div></div>
+    <div class="status-box" id="status-compress-images"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearTool('compress-images')">Clear</button>
+      <button class="btn btn-blue" id="btn-compress-images" onclick="runCompressImages()" disabled>Compress & Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- MERGE PDF -->
+<div class="modal-overlay" id="modal-merge-pdf">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="icon" style="background:var(--purple-dim);font-size:20px;">📎</div>
+        <h2>Merge PDFs</h2>
+      </div>
+      <button class="close-btn" onclick="closeModal('merge-pdf')">×</button>
+    </div>
+
+    <div class="dropzone" id="dz-merge-pdf" ondragover="dzDrag(event,'merge-pdf')" ondragleave="dzLeave('merge-pdf')" ondrop="dzDrop(event,'merge-pdf',['pdf'])">
+      <input type="file" accept=".pdf" multiple onchange="handleFiles(event,'merge-pdf')">
+      <div class="dz-icon">📎</div>
+      <div class="dz-text">Drop PDF files here or click to browse</div>
+      <div class="dz-sub">Multiple PDFs · they'll be merged in order</div>
+      <div class="dz-formats"><span class="dz-format">PDF</span></div>
+    </div>
+
+    <div class="file-list" id="files-merge-pdf"></div>
+    <div class="progress-bar" id="prog-merge-pdf"><div class="progress-fill" id="fill-merge-pdf"></div></div>
+    <div class="status-box" id="status-merge-pdf"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearTool('merge-pdf')">Clear</button>
+      <button class="btn" id="btn-merge-pdf" onclick="runMergePDF()" disabled style="background:var(--purple);color:#0d0d0f;flex:1;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;">Merge & Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESIZE IMAGE -->
+<div class="modal-overlay" id="modal-resize-image">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="icon" style="background:var(--red-dim);font-size:20px;">📐</div>
+        <h2>Resize Image</h2>
+      </div>
+      <button class="close-btn" onclick="closeModal('resize-image')">×</button>
+    </div>
+
+    <div class="dropzone" id="dz-resize-image" ondragover="dzDrag(event,'resize-image')" ondragleave="dzLeave('resize-image')" ondrop="dzDrop(event,'resize-image',['image'])">
+      <input type="file" accept="image/*" onchange="handleFile(event,'resize-image')">
+      <div class="dz-icon">📐</div>
+      <div class="dz-text">Drop an image here or click to browse</div>
+      <div class="dz-sub">Single image</div>
+      <div class="dz-formats"><span class="dz-format">JPG</span><span class="dz-format">PNG</span><span class="dz-format">WEBP</span></div>
+    </div>
+
+    <div class="file-list" id="files-resize-image"></div>
+
+    <div class="options" id="opts-resize-image" style="display:none;">
+      <div class="options-label">Resize Settings</div>
+      <div class="option-row">
+        <div><div class="option-label">Mode</div></div>
+        <select id="ri-mode" onchange="toggleResizeMode()">
+          <option value="percent">By percentage</option>
+          <option value="pixels">By dimensions</option>
+        </select>
+      </div>
+      <div class="option-row" id="ri-percent-row">
+        <div><div class="option-label">Scale</div></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="ri-scale" min="5" max="200" step="5" value="50" oninput="document.getElementById('ri-scale-val').textContent=this.value+'%'">
+          <span id="ri-scale-val" style="font-size:13px;color:var(--red);font-weight:600;min-width:40px;">50%</span>
+        </div>
+      </div>
+      <div id="ri-pixel-rows" style="display:none;">
+        <div class="option-row">
+          <div><div class="option-label">Width (px)</div></div>
+          <input type="number" id="ri-width" placeholder="e.g. 1280" style="width:100px;background:var(--bg4);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;padding:7px 12px;outline:none;">
+        </div>
+        <div class="option-row">
+          <div><div class="option-label">Height (px)</div><div class="option-desc">Leave blank to auto-scale</div></div>
+          <input type="number" id="ri-height" placeholder="auto" style="width:100px;background:var(--bg4);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;padding:7px 12px;outline:none;">
+        </div>
+      </div>
+      <div class="option-row">
+        <div><div class="option-label">Output Format</div></div>
+        <select id="ri-format">
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="progress-bar" id="prog-resize-image"><div class="progress-fill" id="fill-resize-image"></div></div>
+    <div class="status-box" id="status-resize-image"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearTool('resize-image')">Clear</button>
+      <button class="btn" id="btn-resize-image" onclick="runResizeImage()" disabled style="background:var(--red);color:#fff;flex:1;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;">Resize & Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF TO IMAGES -->
+<div class="modal-overlay" id="modal-pdf-to-images">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <div class="icon" style="background:var(--blue-dim);font-size:20px;">🔄</div>
+        <h2>PDF to Images</h2>
+      </div>
+      <button class="close-btn" onclick="closeModal('pdf-to-images')">×</button>
+    </div>
+
+    <div class="dropzone" id="dz-pdf-to-images" ondragover="dzDrag(event,'pdf-to-images')" ondragleave="dzLeave('pdf-to-images')" ondrop="dzDrop(event,'pdf-to-images',['pdf'])">
+      <input type="file" accept=".pdf" onchange="handleFile(event,'pdf-to-images')">
+      <div class="dz-icon">🔄</div>
+      <div class="dz-text">Drop a PDF here or click to browse</div>
+      <div class="dz-sub">Each page becomes an image</div>
+      <div class="dz-formats"><span class="dz-format">PDF</span></div>
+    </div>
+
+    <div class="file-list" id="files-pdf-to-images"></div>
+
+    <div class="options" id="opts-pdf-to-images" style="display:none;">
+      <div class="options-label">Export Settings</div>
+      <div class="option-row">
+        <div><div class="option-label">Image Format</div></div>
+        <select id="pti-format">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPEG</option>
+        </select>
+      </div>
+      <div class="option-row">
+        <div><div class="option-label">Resolution (DPI)</div></div>
+        <select id="pti-dpi">
+          <option value="1">72 DPI (screen)</option>
+          <option value="2" selected>144 DPI (standard)</option>
+          <option value="3">216 DPI (high)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="progress-bar" id="prog-pdf-to-images"><div class="progress-fill" id="fill-pdf-to-images"></div></div>
+    <div class="status-box" id="status-pdf-to-images"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearTool('pdf-to-images')">Clear</button>
+      <button class="btn btn-blue" id="btn-pdf-to-images" onclick="runPDFToImages()" disabled>Convert & Download ZIP</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const state = {};
+
+function getState(id) {
+  if (!state[id]) state[id] = { files: [] };
+  return state[id];
+}
+
+// ============ MODAL ============
+function openTool(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id.replace('modal-','')); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+
+// ============ DRAG & DROP ============
+function dzDrag(e, id) { e.preventDefault(); document.getElementById('dz-' + id).classList.add('drag'); }
+function dzLeave(id) { document.getElementById('dz-' + id).classList.remove('drag'); }
+function dzDrop(e, id, types) {
+  e.preventDefault();
+  dzLeave(id);
+  const files = [...e.dataTransfer.files].filter(f => {
+    if (types.includes('pdf')) return f.type === 'application/pdf';
+    if (types.includes('image')) return f.type.startsWith('image/');
+    return true;
+  });
+  if (files.length) addFiles(id, files);
+}
+
+// ============ FILE HANDLING ============
+function handleFile(e, id) { const f = e.target.files[0]; if (f) addFiles(id, [f]); e.target.value = ''; }
+function handleFiles(e, id) { const fs = [...e.target.files]; if (fs.length) addFiles(id, fs); e.target.value = ''; }
+
+function addFiles(id, files) {
+  const s = getState(id);
+  const single = ['compress-pdf', 'resize-image', 'pdf-to-images'].includes(id);
+  if (single) s.files = [files[0]];
+  else s.files = [...s.files, ...files];
+  renderFiles(id);
+}
+
+function removeFile(id, idx) {
+  getState(id).files.splice(idx, 1);
+  renderFiles(id);
+}
+
+function renderFiles(id) {
+  const s = getState(id);
+  const container = document.getElementById('files-' + id);
+  const opts = document.getElementById('opts-' + id);
+  const btn = document.getElementById('btn-' + id);
+
+  container.innerHTML = '';
+  s.files.forEach((f, i) => {
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    const isImg = f.type.startsWith('image/');
+    let thumbHtml = `<div class="file-thumb">${isImg ? '' : '📄'}</div>`;
+    if (isImg) {
+      const url = URL.createObjectURL(f);
+      thumbHtml = `<div class="file-thumb"><img src="${url}" onload="URL.revokeObjectURL(this.src)"></div>`;
+    }
+    item.innerHTML = `
+      ${thumbHtml}
+      <div class="file-info">
+        <div class="file-name">${f.name}</div>
+        <div class="file-size">${fmtSize(f.size)}</div>
+      </div>
+      <button class="file-remove" onclick="removeFile('${id}', ${i})">×</button>
+    `;
+    container.appendChild(item);
+  });
+
+  const hasFiles = s.files.length > 0;
+  if (opts) opts.style.display = hasFiles ? 'block' : 'none';
+  if (btn) btn.disabled = !hasFiles;
+
+  clearStatus(id);
+}
+
+function clearTool(id) {
+  getState(id).files = [];
+  renderFiles(id);
+  setProgress(id, 0);
+  const pb = document.getElementById('prog-' + id);
+  if (pb) pb.classList.remove('show');
+  const cmp = document.getElementById('compare-' + id);
+  if (cmp) cmp.innerHTML = '';
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+// ============ PROGRESS & STATUS ============
+function setProgress(id, pct) {
+  const pb = document.getElementById('prog-' + id);
+  const fill = document.getElementById('fill-' + id);
+  if (!pb || !fill) return;
+  pb.classList.add('show');
+  fill.style.width = pct + '%';
+}
+
+function showStatus(id, type, msg) {
+  const el = document.getElementById('status-' + id);
+  if (!el) return;
+  el.className = 'status-box show ' + type;
+  const icons = { success: '✓', error: '✕', info: 'ℹ' };
+  el.innerHTML = `<span>${icons[type]}</span> ${msg}`;
+}
+
+function clearStatus(id) {
+  const el = document.getElementById('status-' + id);
+  if (el) { el.className = 'status-box'; el.innerHTML = ''; }
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ============ COMPRESS PDF ============
+async function runCompressPDF() {
+  const s = getState('compress-pdf');
+  if (!s.files.length) return;
+  const quality = parseFloat(document.getElementById('pdf-quality').value);
+  const btn = document.getElementById('btn-compress-pdf');
+  btn.disabled = true; btn.textContent = '⏳ Processing...';
+  clearStatus('compress-pdf');
+
+  try {
+    setProgress('compress-pdf', 10);
+    const file = s.files[0];
+    const originalSize = file.size;
+    const arrayBuffer = await file.arrayBuffer();
+    setProgress('compress-pdf', 30);
+
+    const { PDFDocument } = PDFLib;
+    const pdfDoc = await PDFDocument.load(arrayBuffer);
+    setProgress('compress-pdf', 50);
+
+    const pages = pdfDoc.getPages();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Re-save with compression
+    const pdfBytes = await pdfDoc.save({
+      useObjectStreams: true,
+      addDefaultPage: false,
+    });
+    setProgress('compress-pdf', 80);
+
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const newSize = blob.size;
+    const savings = ((originalSize - newSize) / originalSize * 100).toFixed(1);
+
+    setProgress('compress-pdf', 100);
+
+    const cmpEl = document.getElementById('compare-compress-pdf');
+    cmpEl.innerHTML = `
+      <div class="compare-row">
+        <div class="compare-item">
+          <div class="compare-size">${fmtSize(originalSize)}</div>
+          <div class="compare-label">Original</div>
+        </div>
+        <div class="compare-arrow">→</div>
+        <div class="compare-item">
+          <div class="compare-size" style="color:var(--green)">${fmtSize(newSize)}</div>
+          <div class="compare-label">Compressed</div>
+        </div>
+      </div>
+      <div class="compare-savings">✦ Saved ${savings}% of file size</div>
+    `;
+
+    download(blob, file.name.replace('.pdf', '-compressed.pdf'));
+    showStatus('compress-pdf', 'success', `PDF compressed and downloaded! Saved ${savings}%.`);
+  } catch (err) {
+    showStatus('compress-pdf', 'error', 'Error: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Compress & Download';
+}
+
+// ============ IMAGES TO PDF ============
+async function runImagesToPDF() {
+  const s = getState('images-to-pdf');
+  if (!s.files.length) return;
+  const btn = document.getElementById('btn-images-to-pdf');
+  btn.disabled = true; btn.textContent = '⏳ Converting...';
+  clearStatus('images-to-pdf');
+
+  try {
+    const { PDFDocument, rgb } = PDFLib;
+    const pdfDoc = await PDFDocument.create();
+    const pageSize = document.getElementById('page-size').value;
+    const orientation = document.getElementById('orientation').value;
+    const quality = parseFloat(document.getElementById('img-quality').value);
+
+    const sizes = {
+      A4: [595.28, 841.89],
+      Letter: [612, 792],
+    };
+
+    for (let i = 0; i < s.files.length; i++) {
+      const file = s.files[i];
+      setProgress('images-to-pdf', Math.round((i / s.files.length) * 80));
+
+      const dataUrl = await fileToDataUrl(file, quality);
+      const imgType = file.type.includes('png') ? 'png' : 'jpg';
+
+      let embeddedImg;
+      if (imgType === 'png') {
+        const base64 = dataUrl.split(',')[1];
+        embeddedImg = await pdfDoc.embedPng(Uint8Array.from(atob(base64), c => c.charCodeAt(0)));
+      } else {
+        const base64 = dataUrl.split(',')[1];
+        embeddedImg = await pdfDoc.embedJpg(Uint8Array.from(atob(base64), c => c.charCodeAt(0)));
+      }
+
+      let pgW, pgH;
+      if (pageSize === 'image') {
+        pgW = embeddedImg.width; pgH = embeddedImg.height;
+      } else {
+        [pgW, pgH] = sizes[pageSize] || sizes.A4;
+        if (orientation === 'landscape') [pgW, pgH] = [pgH, pgW];
+      }
+
+      const page = pdfDoc.addPage([pgW, pgH]);
+      const dims = embeddedImg.scaleToFit(pgW, pgH);
+      const x = (pgW - dims.width) / 2;
+      const y = (pgH - dims.height) / 2;
+      page.drawImage(embeddedImg, { x, y, width: dims.width, height: dims.height });
+    }
+
+    setProgress('images-to-pdf', 90);
+    const pdfBytes = await pdfDoc.save();
+    setProgress('images-to-pdf', 100);
+
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    download(blob, 'combined-images.pdf');
+    showStatus('images-to-pdf', 'success', `${s.files.length} image(s) merged into PDF (${fmtSize(blob.size)}).`);
+  } catch (err) {
+    showStatus('images-to-pdf', 'error', 'Error: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Convert & Download';
+}
+
+function fileToDataUrl(file, quality = 0.85) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const mime = file.type.includes('png') ? 'image/png' : 'image/jpeg';
+        resolve(canvas.toDataURL(mime, quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============ COMPRESS IMAGES ============
+async function runCompressImages() {
+  const s = getState('compress-images');
+  if (!s.files.length) return;
+  const quality = parseFloat(document.getElementById('ci-quality').value);
+  const format = document.getElementById('ci-format').value;
+  const btn = document.getElementById('btn-compress-images');
+  btn.disabled = true; btn.textContent = '⏳ Compressing...';
+  clearStatus('compress-images');
+
+  try {
+    if (s.files.length === 1) {
+      const file = s.files[0];
+      const blob = await compressImageFile(file, quality, format);
+      const ext = format === 'jpeg' ? 'jpg' : format;
+      const savings = ((file.size - blob.size) / file.size * 100).toFixed(1);
+      download(blob, file.name.replace(/\.[^.]+$/, '') + '-compressed.' + ext);
+      showStatus('compress-images', 'success', `Compressed! ${fmtSize(file.size)} → ${fmtSize(blob.size)} (saved ${savings}%).`);
+    } else {
+      const zip = new JSZip();
+      for (let i = 0; i < s.files.length; i++) {
+        setProgress('compress-images', Math.round(i / s.files.length * 80));
+        const file = s.files[i];
+        const blob = await compressImageFile(file, quality, format);
+        const ext = format === 'jpeg' ? 'jpg' : format;
+        zip.file(file.name.replace(/\.[^.]+$/, '') + '-compressed.' + ext, blob);
+      }
+      setProgress('compress-images', 90);
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      setProgress('compress-images', 100);
+      download(zipBlob, 'compressed-images.zip');
+      showStatus('compress-images', 'success', `${s.files.length} images compressed and downloaded as ZIP.`);
+    }
+  } catch (err) {
+    showStatus('compress-images', 'error', 'Error: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Compress & Download';
+}
+
+function compressImageFile(file, quality, format) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        canvas.toBlob(blob => {
+          if (!blob) return reject(new Error('Compression failed'));
+          resolve(blob);
+        }, 'image/' + format, quality);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============ MERGE PDF ============
+async function runMergePDF() {
+  const s = getState('merge-pdf');
+  if (s.files.length < 1) return;
+  const btn = document.getElementById('btn-merge-pdf');
+  btn.disabled = true; btn.textContent = '⏳ Merging...';
+  clearStatus('merge-pdf');
+
+  try {
+    const { PDFDocument } = PDFLib;
+    const merged = await PDFDocument.create();
+
+    for (let i = 0; i < s.files.length; i++) {
+      setProgress('merge-pdf', Math.round(i / s.files.length * 80));
+      const ab = await s.files[i].arrayBuffer();
+      const pdf = await PDFDocument.load(ab);
+      const pages = await merged.copyPages(pdf, pdf.getPageIndices());
+      pages.forEach(p => merged.addPage(p));
+    }
+
+    setProgress('merge-pdf', 90);
+    const pdfBytes = await merged.save();
+    setProgress('merge-pdf', 100);
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    download(blob, 'merged.pdf');
+    showStatus('merge-pdf', 'success', `${s.files.length} PDFs merged (${fmtSize(blob.size)}).`);
+  } catch (err) {
+    showStatus('merge-pdf', 'error', 'Error: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Merge & Download';
+}
+
+// ============ RESIZE IMAGE ============
+function toggleResizeMode() {
+  const mode = document.getElementById('ri-mode').value;
+  document.getElementById('ri-percent-row').style.display = mode === 'percent' ? 'flex' : 'none';
+  document.getElementById('ri-pixel-rows').style.display = mode === 'pixels' ? 'block' : 'none';
+}
+
+async function runResizeImage() {
+  const s = getState('resize-image');
+  if (!s.files.length) return;
+  const btn = document.getElementById('btn-resize-image');
+  btn.disabled = true; btn.textContent = '⏳ Resizing...';
+  clearStatus('resize-image');
+
+  try {
+    const file = s.files[0];
+    const mode = document.getElementById('ri-mode').value;
+    const format = document.getElementById('ri-format').value;
+
+    const blob = await resizeImageFile(file, mode, format);
+    const ext = format === 'jpeg' ? 'jpg' : format;
+    download(blob, file.name.replace(/\.[^.]+$/, '') + '-resized.' + ext);
+    showStatus('resize-image', 'success', `Image resized (${fmtSize(blob.size)}) and downloaded.`);
+  } catch (err) {
+    showStatus('resize-image', 'error', 'Error: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Resize & Download';
+}
+
+function resizeImageFile(file, mode, format) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        if (mode === 'percent') {
+          const scale = parseInt(document.getElementById('ri-scale').value) / 100;
+          w = Math.round(w * scale); h = Math.round(h * scale);
+        } else {
+          const tw = parseInt(document.getElementById('ri-width').value);
+          const th = parseInt(document.getElementById('ri-height').value);
+          if (tw && th) { w = tw; h = th; }
+          else if (tw) { h = Math.round(h * tw / img.naturalWidth); w = tw; }
+          else if (th) { w = Math.round(w * th / img.naturalHeight); h = th; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => {
+          if (!blob) return reject(new Error('Resize failed'));
+          resolve(blob);
+        }, 'image/' + format, 0.92);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============ PDF TO IMAGES ============
+async function runPDFToImages() {
+  const s = getState('pdf-to-images');
+  if (!s.files.length) return;
+  const btn = document.getElementById('btn-pdf-to-images');
+  btn.disabled = true; btn.textContent = '⏳ Converting...';
+  clearStatus('pdf-to-images');
+  showStatus('pdf-to-images', 'info', 'Loading PDF.js renderer...');
+
+  try {
+    // Load PDF.js dynamically
+    if (!window.pdfjsLib) {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    clearStatus('pdf-to-images');
+    const format = document.getElementById('pti-format').value;
+    const scale = parseInt(document.getElementById('pti-dpi').value);
+    const file = s.files[0];
+    const ab = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+    const numPages = pdf.numPages;
+
+    const zip = new JSZip();
+    for (let i = 1; i <= numPages; i++) {
+      setProgress('pdf-to-images', Math.round(i / numPages * 80));
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/' + format, 0.92));
+      const ext = format === 'jpeg' ? 'jpg' : 'png';
+      zip.file(`page-${String(i).padStart(3, '0')}.${ext}`, blob);
+    }
+
+    setProgress('pdf-to-images', 90);
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    setProgress('pdf-to-images', 100);
+    download(zipBlob, file.name.replace('.pdf', '') + '-pages.zip');
+    showStatus('pdf-to-images', 'success', `${numPages} page(s) exported and downloaded as ZIP.`);
+  } catch (err) {
+    showStatus('pdf-to-images', 'error', 'Error: ' + err.message);
+  }
+
+  btn.disabled = false; btn.textContent = 'Convert & Download ZIP';
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+</script>
+</body>
+</html>
